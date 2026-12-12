@@ -1,31 +1,44 @@
-# Change these first
-owner: upptime # Your GitHub organization or username, where this repository lives
-repo: upptime # The name of this repository
+# Upptime config for NusaAI/quizclap-status (copy to .upptimerc.yml in that repo).
+# Checks run from GitHub Actions every 5 minutes (Upptime default). Each check is one Worker request:
+# 3 sites x 288 runs = 864 requests a day against the account's 100,000 Free requests.
+owner: NusaAI
+repo: quizclap-status
 
 sites:
-  - name: Google
-    url: https://www.google.com
-  - name: Wikipedia
-    url: https://en.wikipedia.org
-  - name: Hacker News
-    url: https://news.ycombinator.com
-  - name: Secret Site
-    url: $SECRET_SITE
+  - name: QuizClap website
+    url: https://quizclap.com/
+    expectedStatusCodes:
+      - 200
+    maxResponseTime: 5000
+    __dangerous__body_down_if_text_missing: "QuizClap"
+  - name: QuizClap API and database
+    url: https://quizclap.com/api/health
+    expectedStatusCodes:
+      - 200
+    maxResponseTime: 5000
+    __dangerous__body_down_if_text_missing: '"ok":true'
+  - name: QuizClap MCP server
+    url: https://quizclap.com/mcp
+    method: POST
+    headers:
+      - "Content-Type: application/json"
+      - "Accept: application/json, text/event-stream"
+    body: '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"quizclap-status","version":"1"}}}'
+    expectedStatusCodes:
+      - 200
+    maxResponseTime: 8000
+    __dangerous__body_down_if_text_missing: '"protocolVersion"'
+
+secrets: []
 
 status-website:
-  # Add your custom domain name, or remove the `cname` line if you don't have a domain
-  # Uncomment the `baseUrl` line if you don't have a custom domain and add your repo name there
-  cname: demo.upptime.js.org
-  # baseUrl: /your-repo-name
-  logoUrl: https://raw.githubusercontent.com/upptime/upptime.js.org/master/static/img/icon.svg
-  name: Upptime
-  introTitle: "**Upptime** is the open-source uptime monitor and status page, powered entirely by GitHub."
-  introMessage: This is a sample status page which uses **real-time** data from our [GitHub repository](https://github.com/upptime/upptime). No server required — just GitHub Actions, Issues, and Pages. [**Get your own for free**](https://github.com/upptime/upptime)
+  cname: status.quizclap.com
+  logoUrl: https://quizclap.com/favicon.svg
+  name: QuizClap Status
+  introTitle: "QuizClap service status"
+  introMessage: "Live checks of the QuizClap website, API and MCP server every 5 minutes. Questions: support@quizclap.com"
   navbar:
     - title: Status
       href: /
-    - title: GitHub
-      href: https://github.com/$OWNER/$REPO
-
-# Upptime also supports notifications, assigning issues, and more
-# See https://upptime.js.org/docs/configuration
+    - title: QuizClap
+      href: https://quizclap.com
